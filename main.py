@@ -8,19 +8,37 @@ UTF-8 plain text.
 
 import os
 
+# Gate from RULES.txt: the entry must be exactly one line of plain
+# UTF-8 text, between MIN_CHARS and MAX_CHARS characters long.
+MIN_CHARS = 1
+MAX_CHARS = 140
+OUTPUT_PATH = "/output/entry.txt"
+
 LINE = (
     "Dad said never buy a house \u2014 rent and stay free. Ten years later "
     "my landlord raised the rent $400 and my freedom charges a late fee."
 )
 
 
+def validate_line(text: str) -> str:
+    """Return the stripped line if it passes the RULES.txt gate.
+
+    The entry must be a single line of 1-140 characters: no newline
+    inside the text and no leading/trailing whitespace in the file.
+    Raises AssertionError with the offending length when it fails.
+    """
+    cleaned = text.strip()
+    assert MIN_CHARS <= len(cleaned) <= MAX_CHARS, (
+        f"line is {len(cleaned)} chars, must be {MIN_CHARS}-{MAX_CHARS}"
+    )
+    assert "\n" not in cleaned, "must be one line"
+    return cleaned
+
+
 def main() -> None:
-    # Self-check against the gate in RULES.txt: 1-140 chars, one line.
-    text = LINE.strip()
-    assert 1 <= len(text) <= 140, f"line is {len(text)} chars"
-    assert "\n" not in text, "must be one line"
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as f:
+    text = validate_line(LINE)
+    os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
+    with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
         f.write(text)
 
 
